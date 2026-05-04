@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route, NavLink, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, NavLink, Navigate, useLocation } from "react-router-dom";
+import LandingPage from "./pages/LandingPage";
 import Home from "./pages/Home";
 import Results from "./pages/Results";
 import History from "./pages/History";
@@ -17,16 +18,22 @@ function ProtectedRoute({ children }) {
 
 function Navbar() {
   const { user, logout } = useAuth();
+  const location = useLocation();
+
+  // Hide navbar on the landing page for a cinematic experience
+  if (location.pathname === "/") {
+    return null;
+  }
   
   return (
     <nav className="navbar">
       <div className="container navbar-inner">
-        <NavLink to="/" className="nav-logo">
+        <NavLink to="/analyze" className="nav-logo">
           🌱 <span className="grad-text">SoilSense AI</span>
         </NavLink>
         {user && (
           <ul className="nav-links">
-            <li><NavLink to="/"        className={({isActive}) => "nav-link" + (isActive ? " active" : "")}>Analyze</NavLink></li>
+            <li><NavLink to="/analyze"        className={({isActive}) => "nav-link" + (isActive ? " active" : "")}>Analyze</NavLink></li>
             <li><NavLink to="/history" className={({isActive}) => "nav-link" + (isActive ? " active" : "")}>History</NavLink></li>
             <li><NavLink to="/analytics" className={({isActive}) => "nav-link" + (isActive ? " active" : "")}>Analytics</NavLink></li>
             <li><button className="btn-link nav-link" onClick={logout} style={{ marginLeft: "1rem" }}>Logout</button></li>
@@ -43,11 +50,12 @@ export default function App() {
       <BrowserRouter>
         <Navbar />
         <Routes>
-          <Route path="/auth" element={<Auth />} />
-          <Route path="/"        element={<ProtectedRoute><Home /></ProtectedRoute>} />
-          <Route path="/results" element={<ProtectedRoute><Results /></ProtectedRoute>} />
-          <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
-          <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
+          <Route path="/"            element={<LandingPage />} />
+          <Route path="/auth"        element={<Auth />} />
+          <Route path="/analyze"     element={<ProtectedRoute><Home /></ProtectedRoute>} />
+          <Route path="/results"     element={<ProtectedRoute><Results /></ProtectedRoute>} />
+          <Route path="/history"     element={<ProtectedRoute><History /></ProtectedRoute>} />
+          <Route path="/analytics"   element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
